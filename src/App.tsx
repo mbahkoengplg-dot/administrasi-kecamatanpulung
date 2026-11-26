@@ -20,7 +20,6 @@ import { WargaDashboard } from './views/WargaDashboard';
 import { DesaDashboard } from './views/DesaDashboard';
 import { AdminDashboard } from './views/AdminDashboard';
 import { VerifikasiSuratView } from './views/VerifikasiSuratView';
-import { GasGuideView } from './views/GasGuideView';
 
 export default function App() {
   // Navigation View State
@@ -34,9 +33,6 @@ export default function App() {
 
   // Verification View State (from QR code scan or search)
   const [verifikasiTarget, setVerifikasiTarget] = useState<Pengajuan | null>(null);
-
-  // GAS Guide Modal State
-  const [isGasGuideOpen, setIsGasGuideOpen] = useState(false);
 
   // Data State
   const [daftarDesa, setDaftarDesa] = useState<Desa[]>(getStoredDesa());
@@ -157,7 +153,6 @@ export default function App() {
             daftarDesa={daftarDesa}
             daftarLayanan={daftarLayanan}
             onLogout={handleLogout}
-            onOpenGasGuide={() => setIsGasGuideOpen(true)}
             onUpdateUser={(updatedUser) => setCurrentUserPetugas(updatedUser)}
           />
         )}
@@ -169,11 +164,6 @@ export default function App() {
           />
         )}
       </div>
-
-      {/* GOOGLE APPS SCRIPT CODE & DEPLOYMENT GUIDE MODAL */}
-      {isGasGuideOpen && (
-        <GasGuideView onClose={() => setIsGasGuideOpen(false)} />
-      )}
     </div>
   );
 }

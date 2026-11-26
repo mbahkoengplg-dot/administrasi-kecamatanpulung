@@ -366,10 +366,10 @@ export const WargaDashboard: React.FC<WargaDashboardProps> = ({
             <div className="space-y-3">
               <div className="bg-white rounded-2xl border border-slate-200 p-4">
                 <h3 className="font-bold text-slate-800 text-xs uppercase tracking-wider text-emerald-800 mb-1">
-                  6 Kategori Layanan Administrasi
+                  {daftarLayanan.length} Jenis Layanan Administrasi
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Semua permohonan surat diproses maksimal 1-3 hari kerja.
+                  Semua permohonan berkas diproses maksimal 1-2 hari kerja.
                 </p>
               </div>
 

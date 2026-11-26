@@ -4,6 +4,7 @@ import { SuratTemplate } from '../components/SuratTemplate';
 import { LaporanPdfTemplate } from '../components/LaporanPdfTemplate';
 import { LembarPengajuanPdf } from '../components/LembarPengajuanPdf';
 import { maskNik } from '../utils/nikValidator';
+import { MASTER_LAYANAN } from '../data/mockData';
 import {
   getStoredLayanan,
   getStoredPengajuan,
@@ -35,7 +36,6 @@ import {
   Users2,
   BarChart3,
   UserCheck,
-  Code2,
   LogOut,
   Search,
   Filter,
@@ -69,7 +69,6 @@ interface AdminDashboardProps {
   daftarDesa: Desa[];
   daftarLayanan: Layanan[];
   onLogout: () => void;
-  onOpenGasGuide: () => void;
   onUpdateUser?: (updatedUser: UserAccount) => void;
 }
 
@@ -78,7 +77,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   daftarDesa,
   daftarLayanan,
   onLogout,
-  onOpenGasGuide,
   onUpdateUser,
 }) => {
   const [activeMenu, setActiveMenu] = useState<
@@ -401,7 +399,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Action: Terbitkan Surat Resmi (Status Selesai)
   const handleIssueOfficialLetter = (p: Pengajuan) => {
     const year = new Date().getFullYear();
-    const prefix = p.layananId === 'layanan-04' ? '401' : p.layananId === 'layanan-03' ? '510' : '470';
+    const matchedLayanan = layananList.find((l) => l.id === p.layananId);
+    const prefix = matchedLayanan?.kodeSuratPrefix || '470';
     const randNum = Math.floor(100 + Math.random() * 900);
     const autoNomor = nomorSuratInput.trim() || `${prefix}/${randNum}/405.29/${year}`;
     const note = `Surat resmi telah diterbitkan dengan Nomor Registrasi: ${autoNomor}. Siap diambil atau diunduh pemohon.`;
@@ -714,18 +713,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <SlidersHorizontal className="w-4 h-4" />
                   <span>Pengaturan Kecamatan</span>
                 </button>
-
-                {/* Special Menu: Panduan & Script GAS */}
-                <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    onOpenGasGuide();
-                  }}
-                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-amber-200 hover:bg-emerald-800/80 transition-colors"
-                >
-                  <Code2 className="w-4 h-4 text-amber-300" />
-                  <span>Script Google Apps Script</span>
-                </button>
               </nav>
             </div>
 
@@ -873,15 +860,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             >
               <SlidersHorizontal className="w-4 h-4" />
               <span>Pengaturan Kecamatan</span>
-            </button>
-
-            {/* Special Menu: Panduan & Script GAS */}
-            <button
-              onClick={onOpenGasGuide}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-amber-200 hover:bg-emerald-800/80 transition-colors"
-            >
-              <Code2 className="w-4 h-4 text-amber-300" />
-              <span>Script Google Apps Script</span>
             </button>
           </nav>
         </div>
@@ -1387,16 +1365,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         {/* VIEW 3: LAYANAN & PERSYARATAN (Master Data) */}
         {activeMenu === 'layanan' && (
           <div className="space-y-5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h1 className="text-xl font-bold text-slate-900">
                   Master Layanan &amp; Persyaratan
                 </h1>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Daftar 6 kategori layanan kecamatan yang aktif dan dapat dipilih masyarakat.
+                  Daftar {layananList.length} jenis layanan administrasi kependudukan yang aktif dan dapat dipilih masyarakat.
                 </p>
               </div>
+              <button
+                onClick={() => {
+                  saveStoredLayanan(MASTER_LAYANAN);
+                  setLayananList(MASTER_LAYANAN);
+                  window.dispatchEvent(new CustomEvent('pulung-data-synced'));
+                  setUserActionNotice('5 daftar layanan resmi berhasil disimpan & disinkronkan ke Google Spreadsheet.');
+                  setTimeout(() => setUserActionNotice(null), 4000);
+                }}
+                className="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-xs inline-flex items-center gap-1.5 shadow-2xs self-start sm:self-auto"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Sinkronkan 5 Layanan ke Spreadsheet</span>
+              </button>
             </div>
+            {userActionNotice && (
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium">
+                {userActionNotice}
+              </div>
+            )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {layananList.map((item) => (

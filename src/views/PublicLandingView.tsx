@@ -315,7 +315,7 @@ export const PublicLandingView: React.FC<PublicLandingViewProps> = ({
         </div>
       </section>
 
-      {/* 6 MASTER LAYANAN KATALOG */}
+      {/* MASTER LAYANAN KATALOG */}
       <section className="py-10 px-4 sm:px-6 max-w-5xl mx-auto w-full">
         <div className="text-center max-w-xl mx-auto mb-7">
           <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">
@@ -325,7 +325,7 @@ export const PublicLandingView: React.FC<PublicLandingViewProps> = ({
             Daftar Layanan Administrasi Kecamatan
           </h3>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Tersedia 6 kelompok pelayanan administrasi kependudukan, perizinan, dan rekomendasi.
+            Tersedia {daftarLayanan.length} jenis layanan administrasi kependudukan Kecamatan Pulung.
           </p>
         </div>
 

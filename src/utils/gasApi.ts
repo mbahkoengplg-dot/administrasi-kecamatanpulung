@@ -11,6 +11,7 @@ import {
   DEFAULT_KECAMATAN_SETTINGS,
   STORAGE_KEYS,
 } from './storage';
+import { MASTER_LAYANAN } from '../data/mockData';
 
 export interface CloudHealth {
   available: boolean;
@@ -157,22 +158,41 @@ export const syncAllFromCloud = async (): Promise<{
     localStorage.setItem(STORAGE_KEYS.DESA, JSON.stringify(d.desa));
   }
   if (Array.isArray(d.layanan) && d.layanan.length > 0) {
-    const normalizedLayanan: Layanan[] = d.layanan.map((lay) => ({
-      ...lay,
-      persyaratan: Array.isArray(lay.persyaratan)
-        ? lay.persyaratan.map((p: unknown, idx: number) =>
-            typeof p === 'string'
-              ? { id: `p-${idx + 1}`, nama: p, wajib: true }
-              : {
-                  id: (p as { id?: string }).id || `p-${idx + 1}`,
-                  nama: (p as { nama?: string }).nama || String(p),
-                  wajib: (p as { wajib?: boolean }).wajib !== false,
-                  deskripsi: (p as { deskripsi?: string }).deskripsi,
-                }
-          )
-        : [],
-    }));
-    localStorage.setItem(STORAGE_KEYS.LAYANAN, JSON.stringify(normalizedLayanan));
+    const LEGACY_LAYANAN_NAMES = new Set([
+      'Pengantar KTP-el & Kartu Keluarga (KK)',
+      'Pengantar KTP-el & Kartu Keluarga',
+      'Surat Keterangan Domisili',
+      'Surat Keterangan Usaha (SKU)',
+      'Surat Keterangan Tidak Mampu (SKTM)',
+      'Surat Rekomendasi Izin Keramaian',
+      'Rekomendasi Izin Keramaian',
+      'Pengantar Nikah (Model N1-N4 ke KUA)',
+      'Pengantar Nikah (N1-N4 ke KUA)',
+      'Surat Keterangan Waris & Riwayat Tanah',
+    ]);
+    const isLegacySeed = d.layanan.every((lay) => LEGACY_LAYANAN_NAMES.has(lay.nama));
+
+    if (isLegacySeed) {
+      localStorage.setItem(STORAGE_KEYS.LAYANAN, JSON.stringify(MASTER_LAYANAN));
+      void cloudSaveLayanan(MASTER_LAYANAN);
+    } else {
+      const normalizedLayanan: Layanan[] = d.layanan.map((lay) => ({
+        ...lay,
+        persyaratan: Array.isArray(lay.persyaratan)
+          ? lay.persyaratan.map((p: unknown, idx: number) =>
+              typeof p === 'string'
+                ? { id: `p-${idx + 1}`, nama: p, wajib: true }
+                : {
+                    id: (p as { id?: string }).id || `p-${idx + 1}`,
+                    nama: (p as { nama?: string }).nama || String(p),
+                    wajib: (p as { wajib?: boolean }).wajib !== false,
+                    deskripsi: (p as { deskripsi?: string }).deskripsi,
+                  }
+            )
+          : [],
+      }));
+      localStorage.setItem(STORAGE_KEYS.LAYANAN, JSON.stringify(normalizedLayanan));
+    }
   }
   if (Array.isArray(d.pengajuan)) {
     localStorage.setItem(STORAGE_KEYS.PENGAJUAN, JSON.stringify(d.pengajuan));
