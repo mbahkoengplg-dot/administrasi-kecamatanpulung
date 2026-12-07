@@ -14,7 +14,7 @@ import {
 
 export const STORAGE_KEYS = {
   DESA: 'pulung_desa_v2',
-  LAYANAN: 'pulung_layanan_v3',
+  LAYANAN: 'pulung_layanan_v4',
   PENGAJUAN: 'pulung_pengajuan_v2',
   WARGA: 'pulung_warga_v2',
   USERS: 'pulung_users_v2',

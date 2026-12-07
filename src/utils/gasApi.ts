@@ -171,8 +171,23 @@ export const syncAllFromCloud = async (): Promise<{
       'Surat Keterangan Waris & Riwayat Tanah',
     ]);
     const isLegacySeed = d.layanan.every((lay) => LEGACY_LAYANAN_NAMES.has(lay.nama));
+    const hasOutdatedReqFormat = d.layanan.some((lay) =>
+      Array.isArray(lay.persyaratan) &&
+      lay.persyaratan.some((p: unknown) => {
+        const nama = typeof p === 'string' ? p : String((p as { nama?: string }).nama || '');
+        return (
+          nama.includes('F-1.01') ||
+          nama.includes('KK) & KTP') ||
+          nama.includes('F-2.01 / Pengantar') ||
+          nama.includes('Almarhum') ||
+          nama.includes('F-1.03 & Surat Pengantar') ||
+          nama.includes('KTP-el & Kartu Keluarga') ||
+          (lay.id === 'layanan-01' && nama.includes('KTP-el') && (p as { wajib?: boolean }).wajib !== false)
+        );
+      })
+    );
 
-    if (isLegacySeed) {
+    if (isLegacySeed || hasOutdatedReqFormat) {
       localStorage.setItem(STORAGE_KEYS.LAYANAN, JSON.stringify(MASTER_LAYANAN));
       void cloudSaveLayanan(MASTER_LAYANAN);
     } else {
@@ -317,6 +332,32 @@ export const cloudSavePengajuan = async (
     handledByCloud: true,
     success: Boolean(res.success),
     pengajuan: res.pengajuan || pengajuan,
+    error: res.error,
+  };
+};
+
+export const cloudDeletePengajuan = async (
+  kode: string
+): Promise<{ handledByCloud: boolean; success: boolean; error?: string }> => {
+  const res = await callGasApi('delete_pengajuan', { kode });
+  if (!res) return { handledByCloud: false, success: false };
+  return {
+    handledByCloud: true,
+    success: Boolean(res.success),
+    error: res.error,
+  };
+};
+
+export const cloudClearAllPengajuan = async (): Promise<{
+  handledByCloud: boolean;
+  success: boolean;
+  error?: string;
+}> => {
+  const res = await callGasApi('clear_all_pengajuan', {});
+  if (!res) return { handledByCloud: false, success: false };
+  return {
+    handledByCloud: true,
+    success: Boolean(res.success),
     error: res.error,
   };
 };

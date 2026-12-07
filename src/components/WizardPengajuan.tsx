@@ -70,6 +70,8 @@ export const WizardPengajuan: React.FC<WizardPengajuanProps> = ({
     currentUserWarga?.desaId || desaPetugas?.id || 'desa-01'
   );
   const [keperluan, setKeperluan] = useState<string>('');
+  const [isMeninggalDiRs, setIsMeninggalDiRs] = useState<boolean>(false);
+  const [isPecahKkAlamatSama, setIsPecahKkAlamatSama] = useState<boolean>(false);
   const [nikLookupFound, setNikLookupFound] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -90,6 +92,16 @@ export const WizardPengajuan: React.FC<WizardPengajuanProps> = ({
 
   // Selected Layanan Object
   const selectedLayanan = daftarLayanan.find((l) => l.id === selectedLayananId);
+
+  const isPersyaratanWajib = (p: { id: string; wajib: boolean }): boolean => {
+    if (selectedLayananId === 'layanan-03' && p.id === 'p2') {
+      return isMeninggalDiRs;
+    }
+    if (selectedLayananId === 'layanan-04' && (p.id === 'p3' || p.id === 'p4')) {
+      return !isPecahKkAlamatSama;
+    }
+    return p.wajib;
+  };
 
   // Filter categories
   const categories = ['Semua', ...Array.from(new Set(daftarLayanan.map((l) => l.kategori)))];
@@ -174,7 +186,7 @@ export const WizardPengajuan: React.FC<WizardPengajuanProps> = ({
     if (!selectedLayanan) return;
 
     const missingRequired = selectedLayanan.persyaratan.filter(
-      (p) => p.wajib && !uploadedFiles[p.id]
+      (p) => isPersyaratanWajib(p) && !uploadedFiles[p.id]
     );
 
     if (missingRequired.length > 0) {
@@ -241,6 +253,18 @@ export const WizardPengajuan: React.FC<WizardPengajuanProps> = ({
         });
       }
 
+      const finalKeperluan =
+        selectedLayanan.id === 'layanan-04' &&
+        isPecahKkAlamatSama &&
+        !keperluan.toLowerCase().includes('pecah kk')
+          ? `[Pecah KK Alamat Sama] ${keperluan}`
+          : selectedLayanan.id === 'layanan-03' &&
+            isMeninggalDiRs &&
+            !keperluan.toLowerCase().includes('rs') &&
+            !keperluan.toLowerCase().includes('rumah sakit')
+          ? `[Meninggal di RS/Faskes] ${keperluan}`
+          : keperluan;
+
       setSubmitProgress('Menyimpan pengajuan ke database...');
       const draftPengajuan: Pengajuan = {
         kode: kodeBaru,
@@ -255,7 +279,7 @@ export const WizardPengajuan: React.FC<WizardPengajuanProps> = ({
         diajukanOleh: currentRole === 'desa' ? `Petugas Desa ${desaPetugas?.nama || desaNama}` : 'Mandiri',
         status: 'Diajukan',
         catatan: 'Permohonan baru berhasil dikirim dan menunggu verifikasi admin kecamatan.',
-        keperluan,
+        keperluan: finalKeperluan,
         berkas: berkasArray,
         riwayat: [
           {
@@ -556,7 +580,14 @@ export const WizardPengajuan: React.FC<WizardPengajuanProps> = ({
                 return (
                   <div
                     key={item.id}
-                    onClick={() => setSelectedLayananId(item.id)}
+                    onClick={() => {
+                      if (selectedLayananId !== item.id) {
+                        setSelectedLayananId(item.id);
+                        setIsMeninggalDiRs(false);
+                        setIsPecahKkAlamatSama(false);
+                        setUploadedFiles({});
+                      }
+                    }}
                     className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                       isSelected
                         ? 'border-emerald-700 bg-emerald-50/60 ring-2 ring-emerald-700/20'
@@ -639,9 +670,43 @@ export const WizardPengajuan: React.FC<WizardPengajuanProps> = ({
                 className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-700"
               />
               <p className="text-[11px] text-slate-500 mt-1">
-                Jelaskan tujuan pembuatan surat ini agar tercantum jelas pada surat keterangan.
+                Jelaskan tujuan pembuatan surat/berkas ini (misal: pecah KK dengan alamat sama, akta anak ke-2, dll.).
               </p>
             </div>
+
+            {selectedLayanan.id === 'layanan-03' && (
+              <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isMeninggalDiRs}
+                  onChange={(e) => setIsMeninggalDiRs(e.target.checked)}
+                  className="mt-0.5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-700"
+                />
+                <span className="text-xs text-slate-800 leading-snug">
+                  <strong>Meninggal di Rumah Sakit / Puskesmas / Klinik</strong>
+                  <span className="block text-[11px] text-slate-600 mt-0.5">
+                    Centang jika almarhum/almarhumah meninggal di RS/fasilitas kesehatan (wajib melampirkan Surat Keterangan Kematian dari RS/Dokter/Paramedis).
+                  </span>
+                </span>
+              </label>
+            )}
+
+            {selectedLayanan.id === 'layanan-04' && (
+              <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isPecahKkAlamatSama}
+                  onChange={(e) => setIsPecahKkAlamatSama(e.target.checked)}
+                  className="mt-0.5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-700"
+                />
+                <span className="text-xs text-slate-800 leading-snug">
+                  <strong>Pecah KK dengan alamat yang sama</strong>
+                  <span className="block text-[11px] text-slate-600 mt-0.5">
+                    Centang jika pengajuan untuk pecah KK pada alamat yang sama. Formulir F-1.03 dan Surat Pengantar Desa tidak diperlukan.
+                  </span>
+                </span>
+              </label>
+            )}
 
             {/* Checklist Persyaratan Preview */}
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
@@ -650,19 +715,31 @@ export const WizardPengajuan: React.FC<WizardPengajuanProps> = ({
                 <span>Dokumen yang Perlu Disiapkan di Langkah Selanjutnya:</span>
               </h4>
               <ul className="space-y-2 text-xs text-slate-700">
-                {selectedLayanan.persyaratan.map((p, idx) => (
-                  <li key={p.id} className="flex items-start gap-2">
-                    <span className="font-mono text-slate-400">{idx + 1}.</span>
-                    <span>
-                      {p.nama}{' '}
-                      {p.wajib ? (
-                        <span className="text-rose-600 font-semibold">(Wajib)</span>
-                      ) : (
-                        <span className="text-slate-400">(Opsional jika ada)</span>
-                      )}
-                    </span>
-                  </li>
-                ))}
+                {selectedLayanan.persyaratan.map((p, idx) => {
+                  const wajib = isPersyaratanWajib(p);
+                  return (
+                    <li key={p.id} className="flex items-start gap-2">
+                      <span className="font-mono text-slate-400">{idx + 1}.</span>
+                      <div>
+                        <span>
+                          {p.nama}{' '}
+                          {wajib ? (
+                            <span className="text-rose-600 font-semibold">(Wajib)</span>
+                          ) : (
+                            <span className="text-slate-400">
+                              {selectedLayanan.id === 'layanan-04' && isPecahKkAlamatSama && (p.id === 'p3' || p.id === 'p4')
+                                ? '(Tidak diperlukan untuk pecah KK)'
+                                : '(Opsional / Tidak wajib)'}
+                            </span>
+                          )}
+                        </span>
+                        {p.deskripsi && (
+                          <p className="text-[11px] text-slate-500 mt-0.5">{p.deskripsi}</p>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>
@@ -696,40 +773,46 @@ export const WizardPengajuan: React.FC<WizardPengajuanProps> = ({
               Unggah Foto / Berkas Persyaratan
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Anda dapat mengambil foto langsung menggunakan kamera HP atau memilih foto dari galeri.
+              Setiap berkas yang dipisah diunggah pada masing-masing kolom. Anda dapat mengambil foto langsung menggunakan kamera HP atau memilih foto dari galeri.
             </p>
           </div>
 
           <div className="space-y-3">
             {selectedLayanan.persyaratan.map((p) => {
               const fileUploaded = uploadedFiles[p.id];
+              const wajib = isPersyaratanWajib(p);
               return (
                 <div
                   key={p.id}
                   className={`p-4 rounded-xl border transition-all ${
                     fileUploaded
                       ? 'border-emerald-300 bg-emerald-50/40'
-                      : p.wajib
+                      : wajib
                       ? 'border-amber-200 bg-amber-50/20'
                       : 'border-slate-200 bg-slate-50/40'
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-xs sm:text-sm text-slate-900">
                           {p.nama}
                         </span>
-                        {p.wajib ? (
+                        {wajib ? (
                           <span className="text-[10px] font-bold text-rose-700 bg-rose-100 px-1.5 py-0.5 rounded">
                             Wajib
                           </span>
                         ) : (
                           <span className="text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
-                            Opsional
+                            {selectedLayanan.id === 'layanan-04' && isPecahKkAlamatSama && (p.id === 'p3' || p.id === 'p4')
+                              ? 'Tidak Diperlukan (Pecah KK)'
+                              : 'Tidak Wajib'}
                           </span>
                         )}
                       </div>
+                      {p.deskripsi && (
+                        <p className="text-[11px] text-slate-500 mt-0.5">{p.deskripsi}</p>
+                      )}
 
                       {fileUploaded ? (
                         <div className="mt-1 flex items-center gap-2 text-xs text-emerald-800 font-medium">

@@ -16,7 +16,6 @@ import {
   MapPin,
   ExternalLink,
   ChevronRight,
-  Sparkles,
   QrCode,
 } from 'lucide-react';
 import { LogoKecamatan } from '../components/LogoKecamatan';
@@ -143,14 +142,23 @@ export const PublicLandingView: React.FC<PublicLandingViewProps> = ({
         <div className="absolute inset-0 bg-gradient-to-b from-emerald-950/80 via-emerald-950/70 to-emerald-950/95" />
 
         <div className="relative z-10 max-w-4xl mx-auto text-center space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-900/80 backdrop-blur-xs border border-emerald-700/60 text-emerald-200 text-xs font-semibold">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>Pelayanan Administrasi Terpadu Kecamatan (PATEN)</span>
-          </div>
+          <div className="inline-flex flex-col items-center">
+            <h2
+              className="font-['Outfit',sans-serif] text-5xl sm:text-7xl font-black tracking-[0.2em] pl-[0.2em] leading-none bg-gradient-to-b from-white via-emerald-50 to-amber-200 bg-clip-text text-transparent drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)] select-none"
+            >
+              PATEN
+            </h2>
 
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight max-w-2xl mx-auto leading-tight drop-shadow-sm">
-            Pelayanan Administrasi Surat Kecamatan Pulung
-          </h2>
+            <div className="mt-3 mb-2.5 flex items-center justify-center gap-3 w-full max-w-xs sm:max-w-sm">
+              <span className="h-px flex-1 bg-gradient-to-r from-transparent via-amber-300/60 to-amber-300" />
+              <span className="w-2 h-2 rotate-45 bg-amber-300 shadow-[0_0_10px_rgba(252,211,77,0.7)] shrink-0" />
+              <span className="h-px flex-1 bg-gradient-to-l from-transparent via-amber-300/60 to-amber-300" />
+            </div>
+
+            <p className="font-['Outfit',sans-serif] text-sm sm:text-xl font-semibold tracking-[0.06em] text-emerald-100/95 drop-shadow-xs text-balance">
+              Pelayanan Administrasi Terpadu Kecamatan
+            </p>
+          </div>
 
           <p className="text-xs sm:text-sm text-emerald-50/90 max-w-xl mx-auto leading-relaxed drop-shadow-xs">
             Mudah, cepat, dan transparan. Warga dapat mengurus surat mandiri dari HP atau dibantu langsung oleh perangkat di kantor desa.
@@ -342,17 +350,25 @@ export const PublicLandingView: React.FC<PublicLandingViewProps> = ({
                 <h4 className="font-bold text-slate-900 text-base mt-1">{lay.nama}</h4>
                 <p className="text-xs text-slate-600 mt-2 leading-relaxed">{lay.deskripsi}</p>
                 <div className="mt-3 pt-3 border-t border-slate-100">
-                  <span className="text-[11px] font-semibold text-slate-500 block mb-1">
+                  <span className="text-[11px] font-semibold text-slate-500 block mb-1.5">
                     Persyaratan Utama:
                   </span>
-                  <ul className="text-xs text-slate-700 space-y-1">
-                    {lay.persyaratan.slice(0, 3).map((p, idx) => {
+                  <ul className="text-xs text-slate-700 space-y-1.5">
+                    {lay.persyaratan.map((p, idx) => {
                       const label = typeof p === 'string' ? p : p.nama;
+                      const wajib = typeof p === 'string' ? true : p.wajib;
                       const itemKey = typeof p === 'string' ? `${lay.id}-p-${idx}` : p.id || `${lay.id}-p-${idx}`;
                       return (
                         <li key={itemKey} className="flex items-start gap-1.5">
-                          <span className="text-emerald-700 font-bold">✓</span>
-                          <span className="truncate">{label}</span>
+                          <span className={wajib ? 'text-emerald-700 font-bold' : 'text-slate-400 font-bold'}>
+                            {wajib ? '✓' : '○'}
+                          </span>
+                          <span className="leading-snug">
+                            {label}
+                            {!wajib && (
+                              <span className="text-[10px] text-slate-400 ml-1">(Tidak wajib)</span>
+                            )}
+                          </span>
                         </li>
                       );
                     })}

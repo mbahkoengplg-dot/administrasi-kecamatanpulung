@@ -22,6 +22,8 @@ import {
   DEFAULT_KECAMATAN_SETTINGS,
 } from '../utils/storage';
 import {
+  cloudClearAllPengajuan,
+  cloudDeletePengajuan,
   cloudSavePengajuan,
   cloudSaveUser,
   cloudSaveWarga,
@@ -62,6 +64,7 @@ import {
   UserCog,
   Building2,
   RefreshCw,
+  Trash2,
 } from 'lucide-react';
 
 interface AdminDashboardProps {
@@ -140,6 +143,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [userActionNotice, setUserActionNotice] = useState<string | null>(null);
+  const [deleteTargetPengajuan, setDeleteTargetPengajuan] = useState<Pengajuan | null>(null);
+  const [isClearAllPengajuanOpen, setIsClearAllPengajuanOpen] = useState<boolean>(false);
+  const [isDeletingPengajuan, setIsDeletingPengajuan] = useState<boolean>(false);
 
   // Refresh data from storage
   const reloadData = () => {
@@ -443,6 +449,53 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setPengajuanList(updated);
     setNomorSuratInput('');
     triggerWaComposer(updatedItem, 'Selesai', note, `Surat Resmi Terbit (${autoNomor})`, autoNomor);
+  };
+
+  // Action: Hapus Pengajuan Tunggal
+  const handleDeleteSinglePengajuan = async (target: Pengajuan) => {
+    setIsDeletingPengajuan(true);
+    try {
+      await cloudDeletePengajuan(target.kode);
+      const updated = pengajuanList.filter((item) => item.kode !== target.kode);
+      saveStoredPengajuan(updated);
+      setPengajuanList(updated);
+      addLogAktivitas(
+        user.nama,
+        'admin',
+        'Hapus Pengajuan',
+        `Menghapus pengajuan ${target.kode} (${target.namaWarga} - ${target.layananNama})`
+      );
+      if (inspectedPengajuan?.kode === target.kode) {
+        setInspectedPengajuan(null);
+      }
+      setDeleteTargetPengajuan(null);
+      setUserActionNotice(`Pengajuan ${target.kode} berhasil dihapus.`);
+      setTimeout(() => setUserActionNotice(null), 4000);
+    } finally {
+      setIsDeletingPengajuan(false);
+    }
+  };
+
+  // Action: Bersihkan Semua Pengajuan Sebelumnya
+  const handleClearAllOldPengajuan = async () => {
+    setIsDeletingPengajuan(true);
+    try {
+      await cloudClearAllPengajuan();
+      saveStoredPengajuan([]);
+      setPengajuanList([]);
+      setInspectedPengajuan(null);
+      addLogAktivitas(
+        user.nama,
+        'admin',
+        'Bersihkan Pengajuan Lama',
+        'Menghapus seluruh data pengajuan sebelumnya sesuai pembaruan ketentuan dokumen.'
+      );
+      setIsClearAllPengajuanOpen(false);
+      setUserActionNotice('Seluruh pengajuan sebelumnya berhasil dihapus.');
+      setTimeout(() => setUserActionNotice(null), 4000);
+    } finally {
+      setIsDeletingPengajuan(false);
+    }
   };
 
   // Action: Verifikasi KTP Warga
@@ -1133,7 +1186,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {pengajuanList.length > 0 && (
+                  <button
+                    onClick={() => setIsClearAllPengajuanOpen(true)}
+                    className="px-3 py-1.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-800 transition-colors flex items-center gap-1.5"
+                    title="Hapus seluruh pengajuan lama yang diinput sebelum pembaruan ketentuan dokumen"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Hapus Pengajuan Lama</span>
+                  </button>
+                )}
                 <button
                   onClick={() => {
                     setPdfReportDesaFilter('Semua');
@@ -1154,6 +1217,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </button>
               </div>
             </div>
+
+            {userActionNotice && (
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium">
+                {userActionNotice}
+              </div>
+            )}
+
+            {pengajuanList.length > 0 && (
+              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-950">
+                <span>
+                  <strong>Catatan Pembaruan Ketentuan:</strong> Pengajuan yang sudah diinput sebelumnya dapat dihapus per baris atau dibersihkan sekaligus agar pemohon menginput ulang sesuai ketentuan berkas terbaru.
+                </span>
+                <button
+                  onClick={() => setIsClearAllPengajuanOpen(true)}
+                  className="px-3 py-1.5 rounded-lg bg-amber-900 hover:bg-amber-950 text-white font-bold text-[11px] shrink-0 self-start sm:self-auto"
+                >
+                  Hapus Semua Pengajuan
+                </button>
+              </div>
+            )}
 
             <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
               {/* Controls */}
@@ -1261,6 +1344,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             Lihat Surat
                           </button>
                         )}
+
+                        <button
+                          onClick={() => setDeleteTargetPengajuan(item)}
+                          className="py-2 px-3 text-center text-xs font-bold rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 inline-flex items-center justify-center gap-1"
+                          title="Hapus pengajuan ini"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Hapus</span>
+                        </button>
                       </div>
                     </div>
                   ))
@@ -1351,6 +1443,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 Lihat Surat
                               </button>
                             )}
+                            <button
+                              onClick={() => setDeleteTargetPengajuan(item)}
+                              className="p-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 transition-colors"
+                              title="Hapus pengajuan"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -1418,12 +1517,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <span className="text-xs font-bold text-slate-700 block mb-1.5">
                       Checklist Dokumen Persyaratan:
                     </span>
-                    <ul className="space-y-1 text-xs text-slate-600">
-                      {item.persyaratan.map((p, idx) => (
-                        <li key={p.id} className="flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-700" />
-                          <span>{p.nama}</span>
-                          {p.wajib && <span className="text-[10px] text-rose-600 font-bold">(Wajib)</span>}
+                    <ul className="space-y-1.5 text-xs text-slate-600">
+                      {item.persyaratan.map((p) => (
+                        <li key={p.id} className="flex items-start gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 mt-1.5 shrink-0" />
+                          <div>
+                            <span>{p.nama}</span>{' '}
+                            {p.wajib ? (
+                              <span className="text-[10px] text-rose-600 font-bold">(Wajib)</span>
+                            ) : (
+                              <span className="text-[10px] text-slate-400">(Tidak wajib)</span>
+                            )}
+                            {p.deskripsi && (
+                              <p className="text-[11px] text-slate-500 mt-0.5">{p.deskripsi}</p>
+                            )}
+                          </div>
                         </li>
                       ))}
                     </ul>
@@ -2342,6 +2450,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap gap-2">
                     <button
+                      onClick={() => setDeleteTargetPengajuan(inspectedPengajuan)}
+                      className="px-3 py-2 rounded-xl border border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100 text-xs font-bold transition-colors flex items-center gap-1"
+                      title="Hapus pengajuan ini"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Hapus</span>
+                    </button>
+                    <button
                       onClick={() => handleReject(inspectedPengajuan)}
                       className="px-3 py-2 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-bold transition-colors"
                     >
@@ -2552,6 +2668,81 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           warga={wargaList.find((w) => w.nik === previewLembarPdf.nik)}
           onClose={() => setPreviewLembarPdf(null)}
         />
+      )}
+
+      {/* MODAL KONFIRMASI: HAPUS PENGAJUAN TUNGGAL */}
+      {deleteTargetPengajuan && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-900 text-base">Hapus Pengajuan?</h3>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Pengajuan <strong className="font-mono">{deleteTargetPengajuan.kode}</strong> atas nama{' '}
+                  <strong className="uppercase">{deleteTargetPengajuan.namaWarga}</strong> ({deleteTargetPengajuan.layananNama}) akan dihapus permanen dari aplikasi dan Google Spreadsheet.
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={isDeletingPengajuan}
+                onClick={() => setDeleteTargetPengajuan(null)}
+                className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={isDeletingPengajuan}
+                onClick={() => void handleDeleteSinglePengajuan(deleteTargetPengajuan)}
+                className="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 disabled:opacity-60 text-white text-xs font-bold"
+              >
+                {isDeletingPengajuan ? 'Menghapus...' : 'Ya, Hapus Pengajuan'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL KONFIRMASI: HAPUS SEMUA PENGAJUAN LAMA */}
+      {isClearAllPengajuanOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-900 text-base">Hapus Semua Pengajuan Lama?</h3>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Tindakan ini akan menghapus seluruh <strong>{pengajuanList.length} data pengajuan</strong> yang sudah diinput sebelumnya dari aplikasi dan Google Spreadsheet sesuai catatan pembaruan ketentuan dokumen. Data warga dan akun petugas desa tetap aman.
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={isDeletingPengajuan}
+                onClick={() => setIsClearAllPengajuanOpen(false)}
+                className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={isDeletingPengajuan}
+                onClick={() => void handleClearAllOldPengajuan()}
+                className="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 disabled:opacity-60 text-white text-xs font-bold"
+              >
+                {isDeletingPengajuan ? 'Menghapus...' : 'Ya, Hapus Semua'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

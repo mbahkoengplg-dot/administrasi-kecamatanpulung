@@ -73,11 +73,11 @@ function setup() {
   if (sheetLayanan.getLastRow() === 0) {
     sheetLayanan.appendRow(['id', 'kategori', 'nama', 'deskripsi', 'persyaratan_json', 'estimasi_hari', 'aktif', 'kode_surat_prefix']);
     var layananSeed = [
-      ['layanan-01', 'Administrasi Kependudukan', 'Kartu Keluarga', 'Pengajuan pembuatan Kartu Keluarga (KK) baru, pembaruan data anggota keluarga, atau cetak ulang KK.', JSON.stringify([{id:'p1',nama:'Foto Kartu Keluarga (KK) Asli / Lama',wajib:true},{id:'p2',nama:'Foto KTP-el Pemohon / Kepala Keluarga',wajib:true},{id:'p3',nama:'Surat Pengantar / Formulir F-1.01 dari Desa',wajib:true},{id:'p4',nama:'Dokumen Pendukung Perubahan (Buku Nikah/Akta/Ijazah)',wajib:false}]), 1, true, '470'],
-      ['layanan-02', 'Pencatatan Sipil', 'Akte Kelahiran', 'Pengajuan penerbitan Kutipan Akte Kelahiran baru bagi warga wilayah Kecamatan Pulung.', JSON.stringify([{id:'p1',nama:'Surat Keterangan Lahir dari Bidan / Puskesmas / RS',wajib:true},{id:'p2',nama:'Foto Kartu Keluarga (KK) & KTP Kedua Orang Tua',wajib:true},{id:'p3',nama:'Foto Buku Nikah / Akta Perkawinan Orang Tua',wajib:true},{id:'p4',nama:'Formulir F-2.01 / Pengantar dari Desa',wajib:true}]), 2, true, '474.1'],
-      ['layanan-03', 'Pencatatan Sipil', 'Akte Kematian', 'Pengajuan penerbitan Kutipan Akte Kematian dan pembaruan status Kartu Keluarga.', JSON.stringify([{id:'p1',nama:'Surat Keterangan Kematian dari Desa / Puskesmas / RS',wajib:true},{id:'p2',nama:'Foto Kartu Keluarga (KK) & KTP Almarhum/Almarhumah',wajib:true},{id:'p3',nama:'Foto KTP Pelapor / Ahli Waris',wajib:true},{id:'p4',nama:'Formulir F-2.01 dari Balai Desa',wajib:true}]), 2, true, '474.3'],
-      ['layanan-04', 'Perpindahan Penduduk', 'Pindah Antar Desa/Kecamatan', 'Pengurusan Surat Keterangan Pindah Warga Negara Indonesia (SKPWNI) keluar antar desa atau antar kecamatan.', JSON.stringify([{id:'p1',nama:'Foto Kartu Keluarga (KK) Asli',wajib:true},{id:'p2',nama:'Foto KTP-el Pemohon yang Pindah',wajib:true},{id:'p3',nama:'Formulir F-1.03 & Surat Pengantar Pindah dari Desa Asal',wajib:true}]), 1, true, '475'],
-      ['layanan-05', 'Perpindahan Penduduk', 'Pindah Datang antar Desa/Kecamatan', 'Pengurusan lapor datang dan penerbitan Kartu Keluarga baru bagi penduduk pindah masuk antar desa/kecamatan.', JSON.stringify([{id:'p1',nama:'Surat Keterangan Pindah (SKPWNI) dari Daerah Asal',wajib:true},{id:'p2',nama:'Foto KTP-el & Kartu Keluarga Pemohon / Tujuan',wajib:true},{id:'p3',nama:'Surat Pengantar Pindah Datang dari Desa Tujuan',wajib:true}]), 1, true, '475.1']
+      ['layanan-01', 'Administrasi Kependudukan', 'Kartu Keluarga', 'Pengajuan pembuatan Kartu Keluarga (KK) baru, pembaruan data anggota keluarga, atau cetak ulang KK.', JSON.stringify([{id:'p1',nama:'Foto Kartu Keluarga (KK) Asli / Lama',wajib:true},{id:'p2',nama:'Foto KTP-el Pemohon / Kepala Keluarga',wajib:false,deskripsi:'Tidak wajib dilampirkan.'},{id:'p3',nama:'Surat Pengantar dari Desa',wajib:true},{id:'p4',nama:'Dokumen Pendukung Perubahan (Buku Nikah/Akta/Ijazah)',wajib:false}]), 1, true, '470'],
+      ['layanan-02', 'Pencatatan Sipil', 'Akta Kelahiran', 'Pengajuan penerbitan Kutipan Akta Kelahiran baru bagi warga wilayah Kecamatan Pulung.', JSON.stringify([{id:'p1',nama:'Surat Keterangan Lahir dari Bidan / Puskesmas / RS',wajib:true},{id:'p2',nama:'Foto Kartu Keluarga (KK)',wajib:true,deskripsi:'Berkas KK disendirikan (tidak digabung dengan KTP).'},{id:'p3',nama:'Foto KTP Kedua Orang Tua',wajib:false,deskripsi:'Tidak wajib; diunggah terpisah dari berkas KK.'},{id:'p4',nama:'Foto Buku Nikah / Akta Perkawinan Orang Tua',wajib:true},{id:'p5',nama:'Formulir F-2.01',wajib:true,deskripsi:'Disendirikan (tidak digabung dengan pengantar desa).'},{id:'p6',nama:'Surat Pengantar dari Desa',wajib:true,deskripsi:'Disendirikan (tidak digabung dengan Formulir F-2.01).'}]), 2, true, '474.1'],
+      ['layanan-03', 'Pencatatan Sipil', 'Akta Kematian', 'Pengajuan penerbitan Kutipan Akta Kematian dan pembaruan status Kartu Keluarga.', JSON.stringify([{id:'p1',nama:'Surat Keterangan Kematian dari Desa',wajib:true},{id:'p2',nama:'Surat Keterangan Kematian dari RS / Dokter / Paramedis',wajib:false,deskripsi:'Wajib dilampirkan untuk kondisi meninggal di Rumah Sakit / fasilitas kesehatan.'},{id:'p3',nama:'Foto Kartu Keluarga (KK)',wajib:true,deskripsi:'Berkas KK dipisah; tidak menggunakan KTP orang yang meninggal.'},{id:'p4',nama:'Foto KTP Pelapor / Ahli Waris',wajib:false,deskripsi:'KTP pelapor tidak wajib.'},{id:'p5',nama:'Formulir F-2.01 dari Balai Desa',wajib:true}]), 2, true, '474.3'],
+      ['layanan-04', 'Perpindahan Penduduk', 'Pindah Antar Desa/Kecamatan', 'Pengurusan Surat Keterangan Pindah Warga Negara Indonesia (SKPWNI) keluar antar desa/kecamatan atau pecah KK.', JSON.stringify([{id:'p1',nama:'Foto Kartu Keluarga (KK) Asli',wajib:true},{id:'p2',nama:'Foto KTP-el Pemohon yang Pindah',wajib:false,deskripsi:'KTP tidak wajib dilampirkan.'},{id:'p3',nama:'Formulir F-1.03 (Pindah WNI)',wajib:true,deskripsi:'Dipisah dari pengantar desa. Tidak diperlukan untuk pecah KK dengan alamat yang sama.'},{id:'p4',nama:'Surat Pengantar Pindah dari Desa Asal',wajib:true,deskripsi:'Dipisah dari Formulir F-1.03. Tidak diperlukan untuk pecah KK dengan alamat yang sama.'}]), 1, true, '475'],
+      ['layanan-05', 'Perpindahan Penduduk', 'Pindah Datang antar Desa/Kecamatan', 'Pengurusan lapor datang dan penerbitan Kartu Keluarga baru bagi penduduk pindah masuk antar desa/kecamatan.', JSON.stringify([{id:'p1',nama:'Surat Keterangan Pindah (SKPWNI) dari Daerah Asal',wajib:true},{id:'p2',nama:'Foto Kartu Keluarga (KK) Pemohon / Tujuan',wajib:true,deskripsi:'Berkas KK dipisahkan dari KTP.'},{id:'p3',nama:'Foto KTP-el Pemohon',wajib:false,deskripsi:'KTP tidak wajib dan dipisahkan dari berkas KK.'},{id:'p4',nama:'Surat Pengantar Pindah Datang dari Desa Tujuan',wajib:true}]), 1, true, '475.1']
     ];
     layananSeed.forEach(function(row) { sheetLayanan.appendRow(row); });
   }
@@ -142,6 +142,8 @@ function doPost(e) {
     else if (action === 'upload_berkas') result = handleUploadBerkas(payload);
     else if (action === 'get_file') result = handleGetFile(payload.fileId);
     else if (action === 'save_pengajuan') result = handleSavePengajuan(payload);
+    else if (action === 'delete_pengajuan') result = handleDeletePengajuan(payload.kode);
+    else if (action === 'clear_all_pengajuan') result = handleClearAllPengajuan();
     else if (action === 'save_warga') result = handleSaveWarga(payload.warga);
     else if (action === 'save_user') result = handleSaveUser(payload);
     else if (action === 'save_layanan') result = handleSaveLayanan(payload.layananList);
@@ -344,6 +346,40 @@ function handleSavePengajuan(payload) {
   }
 
   return { success: true, pengajuan: p };
+}
+
+function handleDeletePengajuan(kode) {
+  var targetKode = String(kode || '').trim();
+  if (!targetKode) return { success: false, error: 'Kode pengajuan kosong' };
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = getOrCreateSheet(ss, SHEET_NAMES.PENGAJUAN);
+  var rows = sheet.getDataRange().getValues();
+  for (var i = rows.length - 1; i >= 1; i--) {
+    if (String(rows[i][0]).trim() === targetKode) {
+      sheet.deleteRow(i + 1);
+    }
+  }
+  var sheetBerkas = getOrCreateSheet(ss, SHEET_NAMES.BERKAS);
+  var berkasRows = sheetBerkas.getDataRange().getValues();
+  for (var j = berkasRows.length - 1; j >= 1; j--) {
+    if (String(berkasRows[j][1]).trim() === targetKode) {
+      sheetBerkas.deleteRow(j + 1);
+    }
+  }
+  return { success: true };
+}
+
+function handleClearAllPengajuan() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = getOrCreateSheet(ss, SHEET_NAMES.PENGAJUAN);
+  if (sheet.getLastRow() > 1) {
+    sheet.deleteRows(2, sheet.getLastRow() - 1);
+  }
+  var sheetBerkas = getOrCreateSheet(ss, SHEET_NAMES.BERKAS);
+  if (sheetBerkas.getLastRow() > 1) {
+    sheetBerkas.deleteRows(2, sheetBerkas.getLastRow() - 1);
+  }
+  return { success: true };
 }
 
 function handleSaveWarga(w) {
